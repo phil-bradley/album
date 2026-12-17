@@ -88,13 +88,10 @@ public class TextControl extends JPanel implements TextControlChangeListener {
     }
 
     private void handleMouseClick(MouseEvent e) {
+        
         System.out.println("Mouse Clicked");
         if (previewMode) {
             return;
-        }
-
-        if (e.getClickCount() == 1) {
-            setEditEnabled(false);
         }
 
         if (e.getClickCount() == 2) {

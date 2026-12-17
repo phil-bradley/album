@@ -49,9 +49,6 @@ import javax.swing.text.View;
 public class TextControlPane extends JPanel implements TextControlChangeListener {
 
     private final List<TextControlPaneListener> listeners = new ArrayList<>();
-//    private boolean isBold;
-//    private boolean isItalic;
-//    private boolean isUnderline;
     private final Border activeBorder = BorderFactory.createDashedBorder(Color.LIGHT_GRAY, 1, 3, 1, true);
     private final Border inActiveBorder = BorderFactory.createLineBorder(Color.WHITE, 1);
     private double fontScalingFactor = 1;
@@ -78,8 +75,8 @@ public class TextControlPane extends JPanel implements TextControlChangeListener
                     w = root.getPreferredSpan(View.X_AXIS);
                     h = root.getPreferredSpan(View.Y_AXIS);
                 } finally {
-                    if (doc instanceof AbstractDocument) {
-                        ((AbstractDocument) doc).readUnlock();
+                    if (doc instanceof AbstractDocument abstractDocument) {
+                        abstractDocument.readUnlock();
                     }
                 }
                 Insets in = getInsets();
@@ -147,7 +144,7 @@ public class TextControlPane extends JPanel implements TextControlChangeListener
         model.addChangeListener(this);
         finishEditing();
     }
-
+    
     public void addListener(TextControlPaneListener l) {
         listeners.add(l);
     }
