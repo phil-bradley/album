@@ -12,6 +12,7 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
@@ -84,11 +85,18 @@ public class TextControl extends JPanel implements TextControlChangeListener {
             }
         });
 
+        addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                System.out.println("Text control clicked");
+            }
+
+        });
+
         model.addChangeListener(this);
     }
 
     private void handleMouseClick(MouseEvent e) {
-        
+
         System.out.println("Mouse Clicked");
         if (previewMode) {
             return;
@@ -157,6 +165,7 @@ public class TextControl extends JPanel implements TextControlChangeListener {
 
         ctrl.setPreferredSize(new Dimension(500, 300));
         ctrl.setSize(ctrl.getPreferredSize());
+        ctrl.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
 
         frame.add(ctrl);
         frame.setVisible(true);
