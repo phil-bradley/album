@@ -12,6 +12,7 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import javax.swing.BorderFactory;
 import javax.swing.JFrame;
 import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
@@ -26,7 +27,7 @@ public class TextControl extends JPanel implements TextControlChangeListener {
     private Dimension physicalSize = new Dimension(0, 0);
     private boolean previewMode = false;
     private TextControlEditorToolBar toolBar;
-    private TextControlViewEditPanel viewEditPanel;
+    private TextControlPane textControlPane;
     private JLayeredPane layeredPane = new JLayeredPane();
     private final TextControlModel model;
 
@@ -34,13 +35,13 @@ public class TextControl extends JPanel implements TextControlChangeListener {
 
         this.model = model;
 
-        viewEditPanel = new TextControlViewEditPanel(model);
+        textControlPane = new TextControlPane(model);
         toolBar = new TextControlEditorToolBar(model);
 
         setLayout(new GridBagLayout());
         setOpaque(false);
 
-        layeredPane.add(viewEditPanel, JLayeredPane.DEFAULT_LAYER);
+        layeredPane.add(textControlPane, JLayeredPane.DEFAULT_LAYER);
         layeredPane.add(toolBar, JLayeredPane.POPUP_LAYER);
         toolBar.setBounds(0, 0, 300, 30);
 
@@ -51,29 +52,56 @@ public class TextControl extends JPanel implements TextControlChangeListener {
             @Override
             public void componentResized(ComponentEvent e) {
                 Dimension size = layeredPane.getSize();
-                viewEditPanel.setBounds(0, 0, size.width, size.height);
+                textControlPane.setBounds(0, 0, size.width, size.height);
                 toolBar.setBounds(0, 0, size.width, 30);
                 revalidate();
             }
         });
 
-        viewEditPanel.addMouseListener(new MouseAdapter() {
+        textControlPane.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-
-                if (previewMode) {
-                    return;
-                }
-
-                if (e.getClickCount() == 2) {
-                    setEditEnabled(true);
-                }
+                handleMouseClick(e);
             }
         });
 
         toolBar.setVisible(false);
 
+        textControlPane.addListener(new TextControlPaneListener() {
+
+            @Override
+            public void editingCancelled() {
+                setEditEnabled(false);
+            }
+
+            @Override
+            public void editingCompleted() {
+                setEditEnabled(false);
+            }
+
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                handleMouseClick(e);
+            }
+            
+            @Override
+            public void backgroundClicked(MouseEvent e) {
+                textControlPane.setEditorEnabled(false);
+            }
+        });
+
         model.addChangeListener(this);
+    }
+
+    private void handleMouseClick(MouseEvent e) {
+
+        if (previewMode) {
+            return;
+        }
+        
+        if (e.getClickCount() == 2) {
+            setEditEnabled(true);
+        }
     }
 
     public boolean isPreviewMode() {
@@ -92,13 +120,8 @@ public class TextControl extends JPanel implements TextControlChangeListener {
         this.physicalSize = physicalSize;
     }
 
-    @Override
-    public void textUpdated(TextControlModel model) {
-        setEditEnabled(false);
-    }
-
     public void setEditEnabled(boolean isEnabled) {
-        viewEditPanel.setEditor(isEnabled);
+        textControlPane.setEditorEnabled(isEnabled);
         toolBar.setVisible(isEnabled);
 
         if (isEnabled) {
@@ -108,7 +131,7 @@ public class TextControl extends JPanel implements TextControlChangeListener {
 
     @Override
     public void requestFocus() {
-        viewEditPanel.requestFocus();
+        textControlPane.requestFocus();
     }
 
     @Override
@@ -117,7 +140,7 @@ public class TextControl extends JPanel implements TextControlChangeListener {
     }
 
     public void setPhysicalToViewScalingFactor(double physicalToViewScalingFactor) {
-        viewEditPanel.setFontScalingFactor(physicalToViewScalingFactor);
+        textControlPane.setFontScalingFactor(physicalToViewScalingFactor, model);
     }
 
     public static void main(String[] args) {
@@ -126,7 +149,7 @@ public class TextControl extends JPanel implements TextControlChangeListener {
         frame.getContentPane().setBackground(Color.yellow);
         frame.setDefaultCloseOperation(EXIT_ON_CLOSE);
         frame.setLayout(new GridBagLayout());
-        frame.setPreferredSize(new Dimension(400, 250));
+        frame.setPreferredSize(new Dimension(600, 400));
         frame.setSize(frame.getPreferredSize());
 
         TextControlModel model = new TextControlModel();
@@ -136,8 +159,9 @@ public class TextControl extends JPanel implements TextControlChangeListener {
 
         TextControl ctrl = new TextControl(model);
 
-        ctrl.setPreferredSize(new Dimension(300, 200));
+        ctrl.setPreferredSize(new Dimension(500, 300));
         ctrl.setSize(ctrl.getPreferredSize());
+        ctrl.setBorder(BorderFactory.createLineBorder(Color.RED, 2));
 
         frame.add(ctrl);
         frame.setVisible(true);
