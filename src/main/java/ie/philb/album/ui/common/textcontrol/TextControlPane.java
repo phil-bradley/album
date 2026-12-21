@@ -234,7 +234,6 @@ public class TextControlPane extends JPanel implements TextControlChangeListener
     }
 
     private void finishEditing() {
-        System.out.println("Finished editing");
         textPane.setEditable(false);
         textPane.setFocusable(false);
         textPane.select(0, 0);  // clear selection
