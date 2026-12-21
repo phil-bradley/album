@@ -67,9 +67,11 @@ public class TextControlPane extends JPanel implements TextControlChangeListener
                 View root = getUI().getRootView(this);
                 Document doc = getDocument();
                 float w, h;
-                if (doc instanceof AbstractDocument) {
-                    ((AbstractDocument) doc).readLock();
+                
+                if (doc instanceof AbstractDocument abstractDocument) {
+                    abstractDocument.readLock();
                 }
+                
                 try {
                     root.setSize(Integer.MAX_VALUE, Integer.MAX_VALUE);
                     w = root.getPreferredSpan(View.X_AXIS);
