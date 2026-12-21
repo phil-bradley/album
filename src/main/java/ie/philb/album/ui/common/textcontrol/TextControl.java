@@ -85,7 +85,7 @@ public class TextControl extends JPanel implements TextControlChangeListener {
             }
         });
 
-        addMouseListener(new MouseAdapter() {
+        layeredPane.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
                 System.out.println("Text control clicked");
             }
