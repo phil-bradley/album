@@ -113,6 +113,13 @@ public class TextControlPane extends JPanel implements TextControlChangeListener
 
         add(sp, CENTER);
 
+        holder.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                fireBackgroundClicked(e);
+            }
+        });
+
         textPane.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -144,7 +151,7 @@ public class TextControlPane extends JPanel implements TextControlChangeListener
         model.addChangeListener(this);
         finishEditing();
     }
-    
+
     public void addListener(TextControlPaneListener l) {
         listeners.add(l);
     }
@@ -171,25 +178,11 @@ public class TextControlPane extends JPanel implements TextControlChangeListener
         }
     }
 
-//    public void setDisplayFont(Font font, Color color, boolean isBold, boolean isItalic, boolean isUnderline) {
-//
-//        if (textPane == null) {
-//            return;
-//        }
-//
-    ////        this.isBold = isBold;
-////        this.isItalic = isItalic;
-////        this.isUnderline = isUnderline;
-//
-//        textPane.setFont(font);
-//
-//        super.setForeground(color);
-//        textPane.setForeground(color);
-//
-//        applyCharacterAttributes();
-//        applyCenterAlignment();
-//        repaint();
-//    }
+    private void fireBackgroundClicked(MouseEvent e) {
+        for (TextControlPaneListener l : listeners) {
+            l.backgroundClicked(e);
+        }
+    }
 
     @Override
     public Font getFont() {

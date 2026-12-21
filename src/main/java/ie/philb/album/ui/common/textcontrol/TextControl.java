@@ -83,13 +83,11 @@ public class TextControl extends JPanel implements TextControlChangeListener {
             public void mouseClicked(MouseEvent e) {
                 handleMouseClick(e);
             }
-        });
-
-        layeredPane.addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent e) {
-                System.out.println("Text control clicked");
+            
+            @Override
+            public void backgroundClicked(MouseEvent e) {
+                textControlPane.setEditorEnabled(false);
             }
-
         });
 
         model.addChangeListener(this);
@@ -97,13 +95,11 @@ public class TextControl extends JPanel implements TextControlChangeListener {
 
     private void handleMouseClick(MouseEvent e) {
 
-        System.out.println("Mouse Clicked");
         if (previewMode) {
             return;
         }
-
+        
         if (e.getClickCount() == 2) {
-            System.out.println("Seting editor enabled");
             setEditEnabled(true);
         }
     }

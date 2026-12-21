@@ -21,5 +21,4 @@ public interface TextControlChangeListener {
 
     default void textEditSelected(TextControlModel model) {
     }
-
 }

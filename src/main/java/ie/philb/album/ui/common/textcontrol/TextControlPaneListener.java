@@ -20,4 +20,7 @@ public interface TextControlPaneListener {
 
     default void mouseClicked(MouseEvent e){        
     }
+
+    default void backgroundClicked(MouseEvent e) {       
+    }
 }
