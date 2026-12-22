@@ -42,5 +42,8 @@ public class BoundsCheckerTest {
 
         assertFalse(boundsChecker.isBounded(new Point(origin.x - 1, origin.y - 1)));
         assertFalse(boundsChecker.isBounded(new Point(origin.x + size.width + 1, origin.y + size.height + 1)));
+        assertFalse(boundsChecker.isBounded(new Point(origin.x + 1, origin.y - 1)));
+        assertFalse(boundsChecker.isBounded(new Point(origin.x + size.width, origin.y + size.height + 1)));
+
     }
 }

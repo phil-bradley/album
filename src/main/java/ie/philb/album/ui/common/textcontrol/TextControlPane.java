@@ -217,7 +217,6 @@ public class TextControlPane extends JPanel implements TextControlChangeListener
 
         originalText = textPane.getText();
 
-        System.out.println("Starting to edit");
         textPane.setEditable(true);
         textPane.setFocusable(true);
         textPane.requestFocusInWindow();
@@ -278,7 +277,7 @@ public class TextControlPane extends JPanel implements TextControlChangeListener
             finishEditing();
         }
     }
-
+    
     void setFontScalingFactor(double fontScalingFactor, TextControlModel model) {
         this.fontScalingFactor = fontScalingFactor;
         applyCharacterAttributes();
