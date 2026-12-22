@@ -86,7 +86,7 @@ public class TextControl extends JPanel implements TextControlChangeListener {
             
             @Override
             public void backgroundClicked(MouseEvent e) {
-                textControlPane.setEditorEnabled(false);
+                setEditEnabled(false);
             }
         });
 
