@@ -50,9 +50,11 @@ public class PageEntryViewTest {
         PageEntryModel pageEntryModel = new PageEntryModel(pageCell);
 
         PageEntryView pageEntryView = new PageEntryView(context, pageView, pageEntryModel);
+        assertEquals(1, pageEntryModel.getZoomFactor());
+
         pageEntryView.zoomIn();
 
-        assertEquals(Double.valueOf("1.1"), pageEntryModel.getZoomFactor());
+        assertEquals(PageEntryModel.ZOOM_SCALING_FACTOR, pageEntryModel.getZoomFactor());
     }
 
     @Test

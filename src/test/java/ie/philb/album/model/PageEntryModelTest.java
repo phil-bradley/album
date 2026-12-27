@@ -77,8 +77,8 @@ public class PageEntryModelTest {
         pem.setImageFile(TestUtils.getTestImageFile());
 
         double zoom1 = 10;
-        double zoom2 = zoom1 / (double) 1.1;
-        double zoom3 = zoom2 / (double) 1.1;
+        double zoom2 = zoom1 / PageEntryModel.ZOOM_SCALING_FACTOR;
+        double zoom3 = zoom2 / PageEntryModel.ZOOM_SCALING_FACTOR;
 
         pem.setZoomFactor(zoom1);
         assertEquals(zoom1, pem.getZoomFactor());

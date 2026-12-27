@@ -30,6 +30,8 @@ public class PageEntryModel {
 
     private static final Logger LOG = LoggerFactory.getLogger(PageEntryModel.class);
 
+    public static final double ZOOM_SCALING_FACTOR = (double)1.1;
+    
     private final List<PageEntryModelListener> listeners = new ArrayList<>();
     private final PageCell cell;
     private BufferedImage image = null;
@@ -106,11 +108,11 @@ public class PageEntryModel {
     }
 
     public void zoomIn() {
-        setZoomFactor(zoomFactor * 1.1);
+        setZoomFactor(zoomFactor * ZOOM_SCALING_FACTOR);
     }
 
     public void zoomOut() {
-        setZoomFactor(zoomFactor / 1.1);
+        setZoomFactor(zoomFactor / ZOOM_SCALING_FACTOR);
     }
 
     public void resetZoom() {

@@ -21,6 +21,7 @@ import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import javax.swing.BorderFactory;
 import org.slf4j.Logger;
@@ -36,7 +37,7 @@ public class PageView extends AppPanel implements PageModelListener {
 
     private static final Logger LOG = LoggerFactory.getLogger(PageView.class);
 
-    protected List<PageEntryView> pageEntryViews;
+    protected final List<PageEntryView> pageEntryViews = new ArrayList<>();
     protected boolean isSelected = false;
     protected PageEntryView selectedPageEntryView = null;
     private PageModel model;
@@ -59,6 +60,10 @@ public class PageView extends AppPanel implements PageModelListener {
         });
     }
 
+    public List<PageEntryView> getPageEntryViews() {
+        return Collections.unmodifiableList(pageEntryViews);
+    }
+    
     public PageModel getPageModel() {
         return model;
     }
@@ -139,7 +144,8 @@ public class PageView extends AppPanel implements PageModelListener {
 
     private void setModel(PageModel model) {
         this.model = model;
-        this.pageEntryViews = new ArrayList<>(model.getCellCount());
+        
+        this.pageEntryViews.clear();
         this.model.addListener(this);
         createEntries();
     }

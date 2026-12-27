@@ -1,0 +1,82 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/UnitTests/JUnit5TestClass.java to edit this template
+ */
+package ie.philb.album.ui.action;
+
+import ie.philb.album.AppEventBus;
+import ie.philb.album.AppSession;
+import ie.philb.album.Context;
+import ie.philb.album.model.AlbumModel;
+import ie.philb.album.model.PageEntryModel;
+import static ie.philb.album.model.PageEntryModel.ZOOM_SCALING_FACTOR;
+import ie.philb.album.model.PageGeometry;
+import ie.philb.album.model.PageModel;
+import ie.philb.album.model.PageSize;
+import ie.philb.album.view.PageEntryView;
+import ie.philb.album.view.PageView;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
+
+/**
+ *
+ * @author philb
+ */
+public class ZoomActionTest {
+
+    @Test
+    public void givenPageEntry_whenZoomedIn_expectedZoomFactorUpdated() throws Exception {
+
+        AlbumModel albumModel = new AlbumModel(PageSize.A4_Landscape, 0, 0);
+        Context context = new Context(null, new AppSession(new AppEventBus()));
+        context.session().setAlbumModel(albumModel);
+
+        AddPageAction action = new AddPageAction(context.session());
+        action.doAction();
+
+        PageModel pageModel = context.session().getAlbumModel().getPages().get(0);
+        new SetGeometryAction(context.session(), pageModel, PageGeometry.square(2)).doAction();
+
+        PageEntryModel pageEntryModel = pageModel.getPageEntries().get(0);
+
+        PageView pageView = new PageView(context, context.session().getAlbumModel().getPages().get(0));
+        PageEntryView pageEntryView = pageView.getPageEntryViews().get(0);
+
+        assertEquals(1, pageEntryModel.getZoomFactor());
+
+        new ZoomInAction(context.session(), pageEntryView).doAction();
+
+        assertEquals(ZOOM_SCALING_FACTOR, pageEntryModel.getZoomFactor());
+
+        new ZoomInAction(context.session(), pageEntryView).doAction();
+        assertEquals(ZOOM_SCALING_FACTOR * ZOOM_SCALING_FACTOR, pageEntryModel.getZoomFactor());
+    }
+
+    @Test
+    public void givenPageEntry_whenZoomedOut_expectedZoomFactorUpdated() throws Exception {
+
+        AlbumModel albumModel = new AlbumModel(PageSize.A4_Landscape, 0, 0);
+        Context context = new Context(null, new AppSession(new AppEventBus()));
+        context.session().setAlbumModel(albumModel);
+
+        AddPageAction action = new AddPageAction(context.session());
+        action.doAction();
+
+        PageModel pageModel = context.session().getAlbumModel().getPages().get(0);
+        new SetGeometryAction(context.session(), pageModel, PageGeometry.square(2)).doAction();
+
+        PageEntryModel pageEntryModel = pageModel.getPageEntries().get(0);
+
+        PageView pageView = new PageView(context, context.session().getAlbumModel().getPages().get(0));
+        PageEntryView pageEntryView = pageView.getPageEntryViews().get(0);
+
+        assertEquals(1, pageEntryModel.getZoomFactor());
+
+        new ZoomOutAction(context.session(), pageEntryView).doAction();
+
+        assertEquals(1/ZOOM_SCALING_FACTOR, pageEntryModel.getZoomFactor());
+
+        new ZoomOutAction(context.session(), pageEntryView).doAction();
+        assertEquals(1/(ZOOM_SCALING_FACTOR * ZOOM_SCALING_FACTOR), pageEntryModel.getZoomFactor());
+    }
+}
