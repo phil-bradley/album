@@ -52,6 +52,10 @@ public class PdfViewPanel extends AppPanel {
         showPdfPage(0);
     }
 
+    public PDDocument getDocument() {
+        return document;
+    }
+    
     public void showPdfPage(int pageNumber) {
         try {
             pageImage = ImageUtils.scaleImageToFit(renderer.renderImage(pageNumber), getSize());

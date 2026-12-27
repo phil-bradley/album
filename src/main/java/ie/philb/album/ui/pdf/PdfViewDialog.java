@@ -86,7 +86,7 @@ public class PdfViewDialog extends JDialog {
         });
 
         this.btnPrint.addActionListener((ActionEvent e) -> {
-            new PrintAlbumCommand(context, new OpenPdfExporter()).execute();
+            new PrintAlbumCommand(context, new OpenPdfExporter(), displayPanel.getDocument()    ).execute();
         });
 
         addKeyListener(new KeyAdapter() {

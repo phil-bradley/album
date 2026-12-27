@@ -10,8 +10,20 @@ import ie.philb.album.ui.action.CreatePdfAction;
 import ie.philb.album.ui.action.PrintPdfAction;
 import ie.philb.album.ui.action.callback.Callback;
 import ie.philb.album.ui.common.Dialogs;
+import ie.philb.album.ui.resources.Icons;
+import java.awt.BorderLayout;
+import java.awt.Frame;
+import java.awt.print.PrinterJob;
 import java.io.File;
 import java.io.IOException;
+import javax.print.PrintService;
+import javax.swing.BorderFactory;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.SwingWorker;
+import org.apache.pdfbox.pdmodel.PDDocument;
 
 /**
  *
@@ -20,55 +32,126 @@ import java.io.IOException;
 public class PrintAlbumCommand extends AbstractCommand {
 
     private boolean exportComplete;
+    private File pdfExportFile = null;
+    private PDDocument document = null;
+
     private final AlbumExporter albumExporter;
 
     public PrintAlbumCommand(Context context, AlbumExporter exporter) {
-        this(context, exporter, false);
+        this(context, exporter, null);
     }
 
-    public PrintAlbumCommand(Context context, AlbumExporter exporter, boolean exportComplete) {
+    public PrintAlbumCommand(Context context, AlbumExporter exporter, PDDocument document) {
         super(context);
         this.albumExporter = exporter;
-        this.exportComplete = exportComplete;
+        this.document = document;
+    }
+
+    private void exportAlbum() {
+
+        PrintProgressDialog dialog = new PrintProgressDialog(context.ui());
+        dialog.setLocationRelativeTo(context.ui());
+
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() {
+
+                try {
+                    pdfExportFile = File.createTempFile("album-", ".pdf");
+
+                    if (document != null) {
+                        document.save(pdfExportFile);
+                        exportComplete = true;
+                    } else {
+                        new CreatePdfAction(context.session(), albumExporter, pdfExportFile).execute(new Callback<Void>() {
+                            @Override
+                            public void onSuccess(Void result) {
+                                exportComplete = true;
+                            }
+
+                            @Override
+                            public void onFailure(Exception ex) {
+                                Dialogs.showErrorMessage(context.ui(), "Failed to create PDF", ex);
+                            }
+                        });
+
+                    }
+
+                } catch (IOException ex) {
+                    Dialogs.showErrorMessage(context.ui(), "Cannot create PDF export", ex);
+                }
+
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                dialog.dispose();
+            }
+        }.execute();
+
+        dialog.setVisible(true);
     }
 
     @Override
     public void execute() {
 
-        File tempFile = null;
-
-        try {
-            tempFile = File.createTempFile("album-", ".pdf");
-        } catch (IOException ex) {
-            Dialogs.showErrorMessage(context.ui(), "Cannot create PDF export", ex);
-            return;
-        }
-
-        new CreatePdfAction(context.session(), albumExporter, tempFile).execute(new Callback<Void>() {
-            @Override
-            public void onSuccess(Void result) {
-                exportComplete = true;
-            }
-
-            @Override
-            public void onFailure(Exception ex) {
-                Dialogs.showErrorMessage(context.ui(), "Failed to create PDF", ex);
-            }
-        });
+        exportAlbum();
 
         if (exportComplete) {
-            new PrintPdfAction(context.session(), tempFile).execute(new Callback<Void>() {
-                @Override
-                public void onSuccess(Void result) {
+
+            PrinterJob job = PrinterJob.getPrinterJob();
+            PrintService printService;
+
+            if (job.printDialog()) {
+                printService = job.getPrintService();
+
+                if (printService == null) {
+                    Dialogs.showInfoMessage(context.ui(), "Printer not found");
+                    return;
                 }
 
-                @Override
-                public void onFailure(Exception ex) {
-                    Dialogs.showErrorMessage(context.ui(), "Failed to print", ex);
-                }
-            });
+                doPrint(pdfExportFile, job);
+            } else {
+                Dialogs.showInfoMessage(context.ui(), "Print cancelled");
+            }
+
         }
 
     }
 
+    private void doPrint(File pdf, PrinterJob job) {
+
+        new PrintPdfAction(context.session(), pdf, job).execute(new Callback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+            }
+
+            @Override
+            public void onFailure(Exception ex) {
+                Dialogs.showErrorMessage(context.ui(), "Failed to print", ex);
+            }
+        });
+    }
+
+    private class PrintProgressDialog extends JDialog {
+
+        public PrintProgressDialog(Frame parent) {
+            super(parent, "Generating PDF for print", true);
+            setUndecorated(true);
+
+            JPanel content = new JPanel(new BorderLayout());
+            content.setBorder(BorderFactory.createRaisedBevelBorder());
+
+            JLabel exportLabel = new JLabel("", SwingConstants.CENTER);
+            exportLabel.setText("Creating PDF, Please wait...");
+            exportLabel.setIcon(Icons.Regular.EXPORT);
+
+            content.add(exportLabel, BorderLayout.CENTER);
+            setContentPane(content);
+
+            setSize(300, 150);
+            setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        }
+    }
 }
